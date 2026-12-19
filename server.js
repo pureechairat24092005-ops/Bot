@@ -394,12 +394,20 @@ function creditsCsv(rows) {
   return out;
 }
 
-function buildHappLink(url, serverId, token) {
+function serverCountry(serverId) {
+  const s = core.SERVERS[serverId] || {};
+  return String(s.country || s.flag || serverId || '').trim().toLowerCase();
+}
+
+function buildHappLink(url, serverId, token, country) {
+  const cc = String(country || serverCountry(serverId) || '');
   return HAPP_LINK_TEMPLATE
     .replace(/\{encoded\}/g, encodeURIComponent(url))
     .replace(/\{url\}/g, url)
     .replace(/\{server\}/g, encodeURIComponent(serverId))
-    .replace(/\{token\}/g, encodeURIComponent(token));
+    .replace(/\{token\}/g, encodeURIComponent(token))
+    .replace(/\{country\}/g, encodeURIComponent(cc))
+    .replace(/\{countryUpper\}/g, encodeURIComponent(cc.toUpperCase()));
 }
 
 /* =========================================================
@@ -1547,7 +1555,8 @@ async function handleAdminApi(req, res, url, method, pathname) {
   return sendJson(req, res, 404, { message: 'not_found' });
 }
 
-function subscriptionText(rec, serverId, token) {
+function subscriptionText(rec, serverId, token, country) {
+  const cc = String(country || serverCountry(serverId) || '');
   const features = rec.features || {};
   const enabled = {};
   Object.keys(features).forEach(function (id) {
@@ -1558,6 +1567,7 @@ function subscriptionText(rec, serverId, token) {
   const lines = [
     '# RXMXVRAD profile',
     'server=' + serverId,
+    'country=' + cc,
     'key=' + rec.masked,
     'expiresAt=' + new Date(rec.expiresAt).toISOString(),
     'features=' + Buffer.from(JSON.stringify(enabled), 'utf8').toString('base64'),
@@ -1810,16 +1820,18 @@ async function handleApi(req, res, url) {
       const serverId = url.searchParams.get('server') || auth.rec.server || core.DEFAULT_SERVER;
       if (!core.SERVERS[serverId]) return sendJson(req, res, 400, { message: 'unknown_server', id: serverId });
       const base = requestBaseUrl(req);
+      const country = serverCountry(serverId);
       const profileUrl = base + '/api/subscription/' + encodeURIComponent(auth.token) +
-        '?server=' + encodeURIComponent(serverId);
-      const happLink = buildHappLink(profileUrl, serverId, auth.token);
+        '?server=' + encodeURIComponent(serverId) +
+        '&country=' + encodeURIComponent(country);
+      const happLink = buildHappLink(profileUrl, serverId, auth.token, country);
       auth.rec.server = serverId;
       auth.rec.happUsed = true;
       auth.rec.connected = true;
       auth.rec.lastConfigAt = Date.now();
       core.saveDb(db);
-      log('config', auth.rec.masked, 'server=' + serverId);
-      return sendJson(req, res, 200, { url: profileUrl, happLink: happLink });
+      log('config', auth.rec.masked, 'server=' + serverId, 'country=' + country);
+      return sendJson(req, res, 200, { url: profileUrl, happLink: happLink, server: serverId, country: country });
     }
 
     if (pathname === '/api/logout' && method === 'POST') {
@@ -1845,7 +1857,7 @@ async function handleApi(req, res, url) {
       if (Date.now() >= rec.expiresAt || Date.now() >= session.expiresAt) return sendText(req, res, 401, 'expired\n');
       const serverId = url.searchParams.get('server') || rec.server || core.DEFAULT_SERVER;
       if (!core.SERVERS[serverId]) return sendText(req, res, 400, 'unknown_server\n');
-      return sendText(req, res, 200, subscriptionText(rec, serverId, token));
+      return sendText(req, res, 200, subscriptionText(rec, serverId, token, serverCountry(serverId)));
     }
 
     return sendJson(req, res, 404, { message: 'not_found' });

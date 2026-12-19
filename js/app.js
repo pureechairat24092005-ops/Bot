@@ -1064,7 +1064,12 @@
   function copyConfig() {
     API.getConfig(state.server).then(function (cfg) {
       var txt = cfg && (cfg.url || cfg.happLink);
-      if (!txt && API.demo) txt = 'rxmxvrad://demo-config?server=' + state.server;
+      if (!txt && API.demo) {
+        var ds = null;
+        C.SERVERS.forEach(function (s) { if (s.id === state.server) ds = s; });
+        var dc = ds ? (ds.country || ds.flag || '') : '';
+        txt = 'rxmxvrad://demo-config?server=' + state.server + (dc ? '&country=' + encodeURIComponent(dc) : '');
+      }
       if (!txt) return toast(t('t_no_config'), 'bad');
       return copyText(txt).then(function () { toast(t('t_copied'), 'ok'); });
     }).catch(function () { toast(t('t_error'), 'bad'); });

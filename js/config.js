@@ -32,9 +32,9 @@ window.RXM_CONFIG = {
      flag: de, in, sg, th, jp (ตัวอื่นจะแสดงเป็นตัวอักษร)
      ping: ค่าเริ่มต้นที่แสดง ถ้าใส่ pingUrl หน้าเว็บจะวัดจริงจาก URL นั้น */
   SERVERS: [
-    { id: 'fra', name: 'RXMX - Frankfurt', flag: 'de', ping: 375 },
-    { id: 'ind', name: 'RXMX - India', flag: 'in', ping: 104 },
-    { id: 'sgp', name: 'RXMX - Singapore', flag: 'sg', ping: 43 }
+    { id: 'fra', name: 'RXMX - Frankfurt', country: 'de', flag: 'de', ping: 375 },
+    { id: 'ind', name: 'RXMX - India', country: 'in', flag: 'in', ping: 104 },
+    { id: 'sgp', name: 'RXMX - Singapore', country: 'sg', flag: 'sg', ping: 43 }
   ],
   DEFAULT_SERVER: 'fra'
 };

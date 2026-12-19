@@ -52,13 +52,14 @@ node backend/cli.js invite remove <masked|id|code>
   - `TURNSTILE_SECRET` — secret key ของ Cloudflare Turnstile; ถ้าไม่ตั้งจะข้ามการตรวจ captcha ฝั่ง server (โหมด dev) ถ้าตั้งจะตรวจกับ `siteverify` ทุกครั้ง
   - `REQUIRE_TURNSTILE=0` — ปิดการตรวจ captcha
   - `PUBLIC_BASE_URL` — URL สาธารณะของ backend (เช่น `https://api.example.com`) ใช้สร้างลิงก์ใน `/api/config`
-  - `HAPP_LINK_TEMPLATE` — เทมเพลต deep link ของ Happ (ค่าเริ่มต้น `happ://add/{encoded}`) รองรับ `{encoded}`, `{url}`, `{server}`, `{token}`
+  - `HAPP_LINK_TEMPLATE` — เทมเพลต deep link ของ Happ (ค่าเริ่มต้น `happ://add/{encoded}`) รองรับ `{encoded}`, `{url}`, `{server}`, `{token}`, `{country}` (รหัสประเทศตัวพิมพ์เล็ก) และ `{countryUpper}`
   - `ADMIN_USERNAME` — ชื่อบัญชี owner เริ่มต้นที่สร้างเมื่อยังไม่มีทีมงาน (ค่าเริ่มต้น `owner`)
   - `ADMIN_PASSWORD` — รหัสผ่าน owner เริ่มต้น (ค่าเริ่มต้น `rxmx-admin` ควรเปลี่ยนก่อนใช้งานจริง)
   - `ADMIN_SESSION_TTL` — อายุเซสชันทีมงานหน่วยมิลลิวินาที (ค่าเริ่มต้น 12 ชั่วโมง)
   - `DATA_FILE`, `SEED_KEY`, `SEED_DAYS`
   - `TRUST_PROXY` — เปิดอ่าน `X-Forwarded-For` / `X-Forwarded-Proto` / `X-Forwarded-Host` เฉพาะเมื่อเชื่อ reverse proxy จริง: `loopback` (เฉพาะ 127.0.0.1), `1`/`all` (ทุก peer — ไม่แนะนำถ้าเปิดตรง), หรือรายการ IP เช่น `127.0.0.1,10.0.0.5`; ถ้าไม่ตั้งจะใช้ IP และ Host จาก connection โดยตรงเท่านั้น กันการปลอม IP หลอก rate limit/audit log
 - ฟีเจอร์ในแผงจะถูกบันทึกแยกตามคีย์ผ่าน `POST /api/feature` แล้วซิงก์กับเซิร์ฟเวอร์ผ่าน `GET /api/features` / `POST /api/features/reset` (มีตัวบอก SAVED ในแผง) และ `/api/status` จะรายงาน `connected`/`happUsed` หลังเรียก `/api/config`
+- แต่ละเซิร์ฟเวอร์ใน `js/config.js` มีฟิลด์ `country` (เช่น `de`, `in`, `sg`) — ค่านี้จะถูกส่งไปกับ config ทุกทาง: `/api/config` ตอบ `country`, ลิงก์ subscription มี `&country=...` และไฟล์โปรไฟล์ (`/api/subscription/...`) มีบรรทัด `country=...` ให้ Happ/มอดอ่าน; ถ้าไม่ระบุ `country` ระบบจะใช้ `flag` แทน
 - แผงควบคุมมี 5 แท็บ (ESP / AIM / COMBAT / EXPLOIT / SKIN): AIM มีโซน TARGET %, trigger bot, humanize/smooth X-Y, accuracy/miss, visibility check, target filter, switch/reset delay, เส้นเล็ง/ไฮไลต์เป้า และ skeleton; แท็บอื่นมีตัวเลือก ESP/COMBAT/EXPLOIT/SKIN เพิ่ม;
   ทั้งแผงมีช่องค้นหาฟีเจอร์, ปักหมุดรายการโปรด, tooltip, ล็อก/ปิดรายการที่ขัดแย้งอัตโนมัติ, พรีเซ็ต Legit/Balanced/Rage, undo/redo + ประวัติการแก้ไข, ตั้งคีย์ลัด (hotkey) และคิวบันทึกค่าที่ลากสไลเดอร์
 - วิเคราะห์ `dump.cs` และแมปกับฟีเจอร์ในแผงดูที่ `docs/DUMP_ANALYSIS.md`
@@ -174,7 +175,7 @@ owner ไม่ต้องสร้างบัญชีให้สมาช�
 | POST | `/api/features/reset` | `{ tab? }` (ไม่ส่ง = ทุกแท็บ) | `{ ok: true, features }` |
 | POST | `/api/server` | `{ id }` | `{ ok: true }` |
 | GET | `/api/announcement` | | `{ announcement }` (null ถ้าไม่มี/ปิด/หมดอายุ) |
-| GET | `/api/config?server=<id>` | | `{ url, happLink }` |
+| GET | `/api/config?server=<id>` | | `{ url, happLink, server, country }` (`country` เป็นรหัสประเทศ ISO 2 ตัวพิมพ์เล็กของเซิร์ฟเวอร์ เช่น `de` / `in` / `sg`) |
 | POST | `/api/logout` | | `{ ok: true }` |
 
 หน้าเว็บเรียก `/api/status` ทุก 6 วินาทีเพื่ออัปเดตสถานะเชื่อมต่อ

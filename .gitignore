@@ -1,0 +1,23 @@
+# Dependencies / runtime
+node_modules/
+npm-debug.log*
+
+# Live database & runtime backups (มี hash รหัสผ่าน/คีย์/อีเมล — ห้าม commit)
+backend/data/db.json
+backend/data/db.json.tmp
+backend/data/*.bak
+backend/data/*.backup.json
+*.db.json
+*.log
+
+# Secrets / local env
+.env
+.env.*
+!.env.example
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

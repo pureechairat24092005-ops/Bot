@@ -1,0 +1,13 @@
+{
+  "name": "rxmxvrad",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RXMXVRAD access panel + Node.js backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node railway-start.js"
+  },
+  "engines": {
+    "node": "22.x"
+  }
+}

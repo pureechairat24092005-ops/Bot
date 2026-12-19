@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>RXM X VRAD · Member Registration</title>
+  <meta name="theme-color" content="#07060b">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><span class="bg-grid"></span><span class="bg-glow"></span></div>
+
+  <main class="admin-shell">
+    <section class="card login admin-login register-login view" aria-labelledby="register-title">
+      <div class="logo-ring">
+        <span class="ring-dash" aria-hidden="true"></span>
+        <span class="ring-orbit" aria-hidden="true"><i></i></span>
+        <img src="assets/logo.png" alt="RXM X VRAD logo" width="114" height="114">
+      </div>
+
+      <h1 id="register-title" class="brand-title" data-brand></h1>
+      <div class="divider" aria-hidden="true"><i></i><b></b><i></i></div>
+      <p class="tagline">MEMBER · INVITE ONLY</p>
+
+      <form id="register-form" class="register-form" autocomplete="off" novalidate>
+        <div class="fld">
+          <label class="fld-lbl" for="reg-username">ชื่อผู้ใช้</label>
+          <input id="reg-username" class="inp mono" type="text" maxlength="24"
+                 placeholder="เช่น dealer01" autocapitalize="off" spellcheck="false" dir="ltr">
+          <p class="fld-hint">a-z, 0-9, _ . - · ยาว 3–24 ตัวอักษร</p>
+        </div>
+
+        <div class="fld">
+          <label class="fld-lbl" for="reg-email">อีเมล</label>
+          <input id="reg-email" class="inp" type="email" maxlength="120"
+                 placeholder="name@example.com" autocomplete="email" spellcheck="false" dir="ltr">
+          <p class="fld-hint">ใช้สำหรับเข้าสู่ระบบแทนชื่อผู้ใช้ได้</p>
+        </div>
+
+        <div class="fld">
+          <label class="fld-lbl" for="reg-password">รหัสผ่าน <span class="opt-tag">6 ตัวอักษรขึ้นไป</span></label>
+          <div class="key-field reg-pass-field">
+            <input id="reg-password" class="reg-pass-input" type="password" maxlength="200"
+                   placeholder="••••••••" autocomplete="new-password">
+            <button type="button" id="btn-reg-eye" class="key-paste" data-icon="eye"
+                    aria-label="แสดงหรือซ่อนรหัสผ่าน" aria-pressed="false"></button>
+          </div>
+        </div>
+
+        <div class="fld">
+          <label class="fld-lbl" for="reg-confirm">ยืนยันรหัสผ่าน</label>
+          <input id="reg-confirm" class="inp mono" type="password" maxlength="200"
+                 placeholder="••••••••" autocomplete="new-password">
+        </div>
+
+        <div class="fld">
+          <label class="fld-lbl" for="reg-code">โค้ดสมัครจาก owner</label>
+          <input id="reg-code" class="inp mono invite-inp" type="text" maxlength="24"
+                 placeholder="JOIN-XXXX-XXXX" autocapitalize="characters" spellcheck="false" dir="ltr">
+          <p class="fld-hint">ต้องได้รับโค้ดจาก owner เท่านั้น · ไม่มีโค้ดจะสมัครไม่ได้</p>
+        </div>
+
+        <p id="reg-err" class="err" role="alert"></p>
+
+        <button type="submit" id="btn-register" class="btn-unlock">
+          <span class="lbl-txt">สมัครสมาชิก</span>
+          <span class="spinner" aria-hidden="true"></span>
+        </button>
+      </form>
+
+      <p class="foot">มีบัญชีแล้ว · <a class="link" href="/admin.html">เข้าสู่แผงควบคุม</a> · <a class="link" href="/">หน้าเว็บหลัก</a></p>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/register.js"></script>
+</body>
+</html>

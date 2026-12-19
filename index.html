@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>RXM X VRAD · Premium Access Panel</title>
+  <meta name="theme-color" content="#07060b">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><span class="bg-grid"></span><span class="bg-glow"></span></div>
+
+  <main class="shell">
+    <div id="announce" class="announce" role="status" hidden>
+      <span class="announce-ico" data-icon="megaphone"></span>
+      <span id="announce-msg" class="announce-msg"></span>
+      <button type="button" id="announce-close" class="announce-x" aria-label="Dismiss" data-icon="x"></button>
+    </div>
+
+    <!-- ================= LOGIN ================= -->
+    <section id="view-login" class="card login view" aria-labelledby="login-title">
+      <div class="logo-ring">
+        <span class="ring-dash" aria-hidden="true"></span>
+        <span class="ring-orbit" aria-hidden="true"><i></i></span>
+        <img src="assets/logo.png" alt="RXM X VRAD logo" width="114" height="114">
+      </div>
+
+      <h1 id="login-title" class="brand-title" data-brand></h1>
+      <div class="divider" aria-hidden="true"><i></i><b></b><i></i></div>
+      <p class="tagline" data-tagline></p>
+
+      <form id="login-form" class="access" autocomplete="off" novalidate>
+        <div class="access-head">
+          <label for="key-input" class="lbl" data-i18n="access_key"></label>
+          <span class="pill-secure"><i></i><span data-i18n="secured"></span></span>
+        </div>
+
+        <div class="key-field" id="key-field">
+          <input id="key-input" type="text" inputmode="text" dir="ltr" spellcheck="false"
+                 autocapitalize="characters" autocomplete="off" maxlength="40">
+          <button type="button" id="btn-paste" class="key-paste" data-i18n="paste"></button>
+        </div>
+        <p id="login-err" class="err" role="alert"></p>
+
+        <div id="captcha" class="captcha"></div>
+
+        <button type="submit" id="btn-unlock" class="btn-unlock">
+          <span class="lbl-txt" data-i18n="unlock"></span>
+          <span class="spinner" aria-hidden="true"></span>
+        </button>
+      </form>
+
+      <p class="foot" data-i18n="footer_bound"></p>
+      <p class="foot foot-sub">มีโค้ดเชิญจาก owner? <a class="foot-link" href="/register.html">สมัครสมาชิก</a></p>
+    </section>
+
+    <!-- ================= PANEL ================= -->
+    <section id="view-panel" class="card panel view" hidden>
+      <header class="p-head">
+        <div class="p-avatar"><img src="assets/logo-160.png" alt="" width="44" height="44"></div>
+        <div class="p-id">
+          <div class="p-title" data-brand></div>
+          <div id="conn" class="conn"><i></i><span id="conn-txt"></span></div>
+        </div>
+        <div class="p-actions">
+          <button type="button" id="btn-settings" class="icon-btn" data-icon="settings">
+            <span id="settings-dot" class="dot" hidden></span>
+          </button>
+          <button type="button" id="btn-logout" class="icon-btn" data-icon="log-out"></button>
+        </div>
+      </header>
+
+      <div class="p-top">
+        <div class="btn-row">
+          <button type="button" id="btn-add" class="btn-primary">
+            <span data-icon="download"></span><span data-i18n="add_to_happ"></span>
+          </button>
+          <button type="button" id="btn-copy" class="btn-ghost">
+            <span data-icon="copy"></span><span data-i18n="copy_config"></span>
+          </button>
+        </div>
+        <p class="hint" data-i18n="happ_hint"></p>
+        <a id="happ-link" class="happ-link" href="#" target="_blank" rel="noopener">
+          <span class="happ-ico">H</span><span data-i18n="no_happ"></span><span data-icon="chevron-right"></span>
+        </a>
+      </div>
+
+      <nav id="tabs" class="tabs" role="tablist"></nav>
+      <div class="feat-tools">
+        <div class="feat-search">
+          <span data-icon="search"></span>
+          <input id="feat-search" type="search" autocomplete="off" spellcheck="false"
+                 placeholder="Search features…" aria-label="Search features" data-i18n-ph="search_features">
+          <button type="button" id="feat-search-clear" class="feat-search-x" aria-label="Clear search" data-icon="x" hidden></button>
+        </div>
+        <div class="preset-row" role="group" aria-label="Presets">
+          <button type="button" class="mini-btn preset-btn" data-preset="legit" title="Legit preset">LEGIT</button>
+          <button type="button" class="mini-btn preset-btn" data-preset="balanced" title="Balanced preset">BALANCED</button>
+          <button type="button" class="mini-btn preset-btn" data-preset="rage" title="Rage preset">RAGE</button>
+        </div>
+        <div class="feat-tool-icons">
+          <button type="button" id="btn-pins-only" class="mini-btn icon-mini" title="Pinned favorites" aria-pressed="false" data-i18n-title="pinned_only">
+            <span data-icon="pin"></span><span class="lbl-sm" data-i18n="pinned"></span>
+          </button>
+          <button type="button" id="btn-undo" class="mini-btn icon-mini" title="Undo" aria-label="Undo" disabled data-icon="rotate-ccw"></button>
+          <button type="button" id="btn-redo" class="mini-btn icon-mini" title="Redo" aria-label="Redo" disabled data-icon="refresh-cw"></button>
+          <button type="button" id="btn-history" class="mini-btn icon-mini" title="History" aria-label="History" data-icon="history"></button>
+          <button type="button" id="btn-hotkeys" class="mini-btn icon-mini" title="Hotkeys" aria-label="Hotkeys" data-icon="sliders"></button>
+        </div>
+      </div>
+      <div class="feat-bar">
+        <span id="save-state" class="save-state" aria-live="polite"></span>
+        <span class="feat-bar-sp"></span>
+        <button type="button" id="btn-reset-tab" class="mini-btn">
+          <span data-icon="refresh-cw"></span><span>RESET TAB</span>
+        </button>
+        <button type="button" id="btn-reset-all" class="mini-btn">
+          <span data-icon="refresh-cw"></span><span>RESET ALL</span>
+        </button>
+      </div>
+      <div id="feat" class="feat" role="tabpanel"></div>
+    </section>
+  </main>
+
+  <!-- ================= HISTORY MODAL ================= -->
+  <div id="history-modal" class="overlay" hidden>
+    <div class="modal confirm-modal history-modal" role="dialog" aria-modal="true" aria-labelledby="history-title">
+      <div class="m-head">
+        <h2 id="history-title" data-i18n="history_title">History</h2>
+        <button type="button" id="history-x" class="icon-btn sm" data-icon="x" aria-label="Close"></button>
+      </div>
+      <p class="confirm-msg" data-i18n="history_desc">Recent changes — click an entry to restore the values before it.</p>
+      <div id="history-list" class="history-list"></div>
+    </div>
+  </div>
+
+  <!-- ================= HOTKEY PICKER MODAL ================= -->
+  <div id="hotkey-modal" class="overlay" hidden>
+    <div class="modal confirm-modal hotkey-modal" role="dialog" aria-modal="true" aria-labelledby="hotkey-title">
+      <div class="m-head">
+        <h2 id="hotkey-title" data-i18n="hotkeys_title">Hotkeys</h2>
+        <button type="button" id="hotkey-x" class="icon-btn sm" data-icon="x" aria-label="Close"></button>
+      </div>
+      <p class="confirm-msg" data-i18n="hotkeys_desc">Click a shortcut, then press the keys you want to assign. Press Esc to cancel.</p>
+      <div id="hotkey-list" class="hotkey-list"></div>
+      <div class="confirm-actions">
+        <button type="button" id="hotkeys-reset" class="btn-ghost" data-i18n="reset_defaults">Reset defaults</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ACCOUNT MODAL ================= -->
+  <div id="modal" class="overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
+      <div class="m-head">
+        <h2 id="m-title" data-i18n="account"></h2>
+        <button type="button" id="m-close" class="icon-btn sm" data-icon="x"></button>
+      </div>
+
+      <div class="m-key">
+        <span class="m-lbl"><span data-icon="key-round"></span><span data-i18n="access_key"></span></span>
+        <span id="m-key-val" class="mono" dir="ltr"></span>
+      </div>
+
+      <div id="m-exp" class="m-exp">
+        <div class="m-exp-l"><span class="m-lbl" data-i18n="expires_in"></span><b id="m-exp-left" class="mono"></b></div>
+        <span id="m-exp-date" class="mono dimmed" dir="ltr"></span>
+      </div>
+
+      <div class="m-sec">
+        <div class="m-sec-h"><h3 data-i18n="server"></h3><span class="mono dimmed small" data-i18n="server_hint"></span></div>
+        <div id="m-servers" class="servers"></div>
+      </div>
+
+      <div class="m-sec">
+        <div class="m-sec-h"><h3 data-i18n="language"></h3></div>
+        <div id="m-langs" class="langs"></div>
+      </div>
+
+      <div class="m-sec">
+        <div class="m-sec-h"><h3 data-i18n="happ_config"></h3><span id="m-happ-pill" class="pill"></span></div>
+        <p id="m-happ-desc" class="m-desc"></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/features.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

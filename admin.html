@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>RXM X VRAD · Admin Console</title>
+  <meta name="theme-color" content="#07060b">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><span class="bg-grid"></span><span class="bg-glow"></span></div>
+
+  <main id="admin-shell" class="admin-shell">
+
+    <!-- ================= ADMIN LOGIN ================= -->
+    <section id="admin-login" class="card login admin-login view" aria-labelledby="admin-login-title">
+      <div class="logo-ring">
+        <span class="ring-dash" aria-hidden="true"></span>
+        <span class="ring-orbit" aria-hidden="true"><i></i></span>
+        <img src="assets/logo.png" alt="RXM X VRAD logo" width="114" height="114">
+      </div>
+
+      <h1 id="admin-login-title" class="brand-title" data-brand></h1>
+      <div class="divider" aria-hidden="true"><i></i><b></b><i></i></div>
+      <p class="tagline">OWNER · ADMIN · RESELLER</p>
+
+      <form id="admin-login-form" class="access" autocomplete="off" novalidate>
+        <div class="access-head">
+          <label for="admin-user" class="lbl">ชื่อผู้ใช้หรืออีเมล</label>
+          <span class="pill-secure"><i></i><span>STAFF</span></span>
+        </div>
+
+        <div class="key-field admin-user-field" id="admin-user-field">
+          <input id="admin-user" type="text" placeholder="USERNAME / EMAIL" autocomplete="username"
+                 spellcheck="false" autocapitalize="off" dir="ltr" maxlength="120">
+        </div>
+
+        <div class="access-head second">
+          <label for="admin-pass" class="lbl">รหัสผ่าน</label>
+          <span class="pill-secure"><i></i><span>SECURE</span></span>
+        </div>
+
+        <div class="key-field admin-pass-field" id="admin-pass-field">
+          <input id="admin-pass" type="password" placeholder="PASSWORD" autocomplete="current-password"
+                 spellcheck="false" autocapitalize="off" dir="ltr">
+          <button type="button" id="btn-eye" class="key-paste" data-icon="eye" aria-label="แสดงหรือซ่อนรหัสผ่าน" aria-pressed="false"></button>
+        </div>
+        <p id="admin-login-err" class="err" role="alert"></p>
+
+        <button type="submit" id="btn-admin-login" class="btn-unlock">
+          <span class="lbl-txt">เข้าสู่แผงควบคุม</span>
+          <span class="spinner" aria-hidden="true"></span>
+        </button>
+      </form>
+
+      <p class="foot">owner จัดการทีม · admin ดูแลทุกคีย์ · reseller ดูแลคีย์ตัวเอง · <a class="link" href="/register.html">สมัครสมาชิกด้วยโค้ด</a> · <a class="link" href="/">กลับหน้าเว็บหลัก</a></p>
+    </section>
+
+    <!-- ================= DASHBOARD ================= -->
+    <section id="admin-app" class="admin-dash" hidden>
+      <header class="pane dash-head">
+        <div class="dh-brand">
+          <div class="p-avatar"><img src="assets/logo-160.png" alt="" width="44" height="44"></div>
+          <div class="dh-id">
+            <div class="p-title" data-brand></div>
+            <div class="dh-sub">
+              <span>ADMIN CONSOLE</span><span class="dot-sep">·</span>
+              <span id="admin-who">—</span><span class="dot-sep">·</span>
+              <span id="admin-role" class="role-badge">—</span><span class="dot-sep">·</span>
+              <span id="admin-session-exp"></span>
+            </div>
+          </div>
+        </div>
+        <div class="p-actions">
+          <a class="btn-mini back-link" href="/">หน้าเว็บหลัก</a>
+          <button type="button" id="btn-my-password" class="icon-btn" data-icon="key-round"
+                  title="เปลี่ยนรหัสผ่านของฉัน" aria-label="เปลี่ยนรหัสผ่านของฉัน"></button>
+          <button type="button" id="btn-backup" class="icon-btn" data-icon="database"
+                  title="ดาวน์โหลดสำรองฐานข้อมูล db.json" aria-label="ดาวน์โหลดสำรองฐานข้อมูล" hidden></button>
+          <button type="button" id="btn-admin-refresh" class="icon-btn" data-icon="refresh-cw"
+                  title="รีเฟรชข้อมูล" aria-label="รีเฟรชข้อมูล"></button>
+          <button type="button" id="btn-admin-logout" class="icon-btn" data-icon="log-out"
+                  title="ออกจากระบบ" aria-label="ออกจากระบบ"></button>
+        </div>
+      </header>
+
+      <div id="default-pw-warn" class="pw-warn" role="alert" hidden>
+        <span class="pw-warn-ico" data-icon="shield"></span>
+        <div class="pw-warn-txt">
+          <b>บัญชียังใช้รหัสผ่านเริ่มต้น rxmx-admin</b>
+          <span>เปลี่ยนรหัสผ่านทันทีเพื่อความปลอดภัยของแผงควบคุม</span>
+        </div>
+        <button type="button" id="btn-default-pw-change" class="pw-warn-btn">เปลี่ยนรหัสผ่าน</button>
+      </div>
+
+      <div class="dash-body">
+
+        <!-- overview stats -->
+        <section class="stats" aria-label="สรุปภาพรวม">
+          <div class="stat">
+            <span class="stat-ico" data-icon="key-round"></span>
+            <div class="stat-info">
+              <div class="stat-num mono" id="st-total">0</div>
+              <div class="stat-lbl">คีย์ทั้งหมด</div>
+            </div>
+          </div>
+          <div class="stat green">
+            <span class="stat-ico" data-icon="shield"></span>
+            <div class="stat-info">
+              <div class="stat-num mono" id="st-active">0</div>
+              <div class="stat-lbl">ใช้งานได้</div>
+            </div>
+          </div>
+          <div class="stat amber">
+            <span class="stat-ico" data-icon="clock"></span>
+            <div class="stat-info">
+              <div class="stat-num mono" id="st-expired">0</div>
+              <div class="stat-lbl">หมดอายุ</div>
+            </div>
+          </div>
+          <div class="stat red">
+            <span class="stat-ico" data-icon="x"></span>
+            <div class="stat-info">
+              <div class="stat-num mono" id="st-revoked">0</div>
+              <div class="stat-lbl">เพิกถอนแล้ว</div>
+            </div>
+          </div>
+          <div class="stat blue">
+            <span class="stat-ico" data-icon="user-round"></span>
+            <div class="stat-info">
+              <div class="stat-num mono" id="st-sessions">0</div>
+              <div class="stat-lbl">เซสชันออนไลน์</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- overview history chart -->
+        <section id="overview-history-section" class="pane chart-card" aria-labelledby="chart-title" hidden>
+          <div class="sec-head">
+            <div>
+              <h2 id="chart-title" class="sec-title">แนวโน้มภาพรวม</h2>
+              <p class="sec-desc">ประวัติจำนวนคีย์และเซสชันออนไลน์ย้อนหลัง (บันทึกทุก 5 นาทีเมื่อมีการเรียกดูข้อมูล)</p>
+            </div>
+            <span class="sec-ico" data-icon="bar-chart"></span>
+          </div>
+          <div id="overview-chart" class="chart-wrap"></div>
+          <div class="chart-legend">
+            <span class="cl-item"><i class="cl-dot total"></i>คีย์ทั้งหมด</span>
+            <span class="cl-item"><i class="cl-dot active"></i>ใช้งานได้</span>
+            <span class="cl-item"><i class="cl-dot sessions"></i>เซสชันออนไลน์</span>
+          </div>
+        </section>
+
+        <div class="dash-grid">
+
+          <!-- create keys -->
+          <section class="pane create-card" aria-labelledby="create-title">
+            <div class="sec-head">
+              <div>
+                <h2 id="create-title" class="sec-title">สร้างคีย์ใหม่</h2>
+                <p class="sec-desc">กำหนดอายุ จำนวน และโน้ต แล้วกดสร้างคีย์</p>
+              </div>
+              <span class="sec-ico" data-icon="sparkles"></span>
+            </div>
+
+            <form id="create-form" autocomplete="off" novalidate>
+              <div class="form-block">
+                <span class="fld-lbl">แพ็กเกจอายุคีย์ <span class="opt-tag">ราคาคิดเป็นเครดิต</span></span>
+                <div class="plan-chips" id="plan-chips" role="group" aria-label="เลือกแพ็กเกจอายุคีย์">
+                  <button type="button" class="plan-chip" data-plan="6h"><span class="pc-name">6 ชั่วโมง</span><span class="pc-credit">1 เครดิต</span></button>
+                  <button type="button" class="plan-chip" data-plan="12h"><span class="pc-name">12 ชั่วโมง</span><span class="pc-credit">2 เครดิต</span></button>
+                  <button type="button" class="plan-chip" data-plan="1d"><span class="pc-name">1 วัน</span><span class="pc-credit">4 เครดิต</span></button>
+                  <button type="button" class="plan-chip" data-plan="3d"><span class="pc-name">3 วัน</span><span class="pc-credit">6 เครดิต</span></button>
+                  <button type="button" class="plan-chip" data-plan="7d"><span class="pc-name">7 วัน</span><span class="pc-credit">8 เครดิต</span></button>
+                  <button type="button" class="plan-chip" data-plan="15d"><span class="pc-name">15 วัน</span><span class="pc-credit">12 เครดิต</span></button>
+                  <button type="button" class="plan-chip active" data-plan="30d"><span class="pc-name">30 วัน</span><span class="pc-credit">16 เครดิต</span></button>
+                  <button type="button" class="plan-chip" data-plan="9999d"><span class="pc-name">9999 วัน</span><span class="pc-credit">25 เครดิต</span></button>
+                </div>
+                <div class="input-row">
+                  <div class="fld">
+                    <label class="fld-lbl" for="in-count">จำนวนคีย์ (1–50)</label>
+                    <input id="in-count" class="inp mono" type="number" min="1" max="50" step="1" value="1" inputmode="numeric">
+                  </div>
+                  <div class="fld">
+                    <span class="fld-lbl">ค่าใช้จ่าย</span>
+                    <div id="create-cost" class="cost-box" aria-live="polite">—</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="fld">
+                <label class="fld-lbl" for="in-note">โน้ต / ป้ายกำกับ <span class="opt-tag">ไม่บังคับ</span></label>
+                <input id="in-note" class="inp" type="text" maxlength="80" placeholder="เช่น ลูกค้า A, โปรโมชัน...">
+              </div>
+
+              <div class="fld">
+                <label class="fld-lbl" for="in-custom">คีย์กำหนดเอง <span class="opt-tag">เว้นว่างเพื่อสุ่มอัตโนมัติ</span></label>
+                <input id="in-custom" class="inp mono" type="text" dir="ltr" maxlength="19"
+                       placeholder="RXMX-XXXX-XXXX-XXXX" autocapitalize="characters" spellcheck="false">
+                <p class="fld-hint">ใช้ได้เมื่อสร้าง 1 คีย์ · ต้องอยู่ในรูปแบบ RXMX-XXXX-XXXX-XXXX</p>
+              </div>
+
+              <p id="create-err" class="err" role="alert"></p>
+              <button type="submit" id="btn-create" class="btn-primary wide">
+                <span data-icon="sparkles"></span><span>สร้างคีย์</span>
+              </button>
+            </form>
+
+            <div id="created-box" class="created-box" hidden>
+              <div class="created-head">
+                <div>
+                  <div class="created-title">สร้างคีย์สำเร็จ</div>
+                  <div id="created-count" class="fld-hint"></div>
+                </div>
+                <button type="button" id="btn-copy-all" class="btn-mini ok">
+                  <span data-icon="copy"></span><span>คัดลอกทั้งหมด</span>
+                </button>
+              </div>
+              <div id="created-list" class="created-list"></div>
+              <p class="created-warn">เก็บคีย์ไว้ตอนนี้ — ระบบเก็บเฉพาะ hash จึงแสดงคีย์เต็มได้ครั้งเดียว</p>
+            </div>
+          </section>
+
+          <!-- server overview -->
+          <section class="pane server-card" aria-labelledby="server-title">
+            <div class="sec-head">
+              <div>
+                <h2 id="server-title" class="sec-title">เซิร์ฟเวอร์</h2>
+                <p class="sec-desc">จำนวนคีย์และสถานะออนไลน์แยกตามเซิร์ฟเวอร์</p>
+              </div>
+              <span class="sec-ico" data-icon="shield"></span>
+            </div>
+            <div id="server-stats" class="server-stats"></div>
+            <div class="dash-note">
+              <span data-icon="lock"></span>
+              <p>จัดการผ่าน <span class="mono">/api/admin/*</span> ด้วยเซสชันทีมงานแยกจากคีย์ผู้ใช้ · สิทธิ์ owner / admin / reseller ถูกตรวจทุกคำขอที่เซิร์ฟเวอร์</p>
+            </div>
+          </section>
+        </div>
+
+        <!-- credit panel + plans -->
+        <section id="credit-section" class="pane credit-card" aria-labelledby="credit-title" hidden>
+          <div class="sec-head">
+            <div>
+              <h2 id="credit-title" class="sec-title">เครดิตและแพ็กเกจ</h2>
+              <p class="sec-desc" id="credit-desc">อัตราแลกเปลี่ยนเครดิตสำหรับสร้าง/ต่ออายุคีย์ของ reseller</p>
+            </div>
+            <span class="sec-ico" data-icon="package"></span>
+          </div>
+
+          <div class="credit-top">
+            <div class="credit-wallet">
+              <div class="credit-wallet-lbl" id="credit-wallet-lbl">เครดิตคงเหลือ</div>
+              <div class="credit-balance"><b id="credit-balance">0</b><span>เครดิต</span></div>
+              <p class="credit-note" id="credit-wallet-note"></p>
+            </div>
+            <div class="credit-plans" id="credit-plans" aria-label="ตารางราคาแพ็กเกจ"></div>
+          </div>
+
+          <div id="credit-request-box" class="credit-request-box" hidden>
+            <div class="cr-head">
+              <div>
+                <div class="credit-history-title">ขอเติมเครดิต</div>
+                <div class="credit-history-sub">ส่งคำขอถึง owner · เมื่ออนุมัติแล้วเครดิตจะเข้าบัญชีทันที</div>
+              </div>
+            </div>
+            <form id="credit-request-form" class="cr-form" autocomplete="off" novalidate>
+              <div class="fld">
+                <label class="fld-lbl" for="credit-request-amount">จำนวนเครดิตที่ต้องการ</label>
+                <input id="credit-request-amount" class="inp mono" type="number" min="1" max="1000000000"
+                       step="1" inputmode="numeric" placeholder="เช่น 50">
+              </div>
+              <div class="fld cr-note-fld">
+                <label class="fld-lbl" for="credit-request-note">เหตุผล / โน้ต <span class="opt-tag">ไม่บังคับ</span></label>
+                <input id="credit-request-note" class="inp" type="text" maxlength="120" placeholder="เช่น เติมยอดขายรอบนี้">
+              </div>
+              <button type="submit" id="btn-credit-request" class="btn-primary staff-create-btn">
+                <span data-icon="send"></span><span>ส่งคำขอ</span>
+              </button>
+            </form>
+            <p id="credit-request-err" class="err" role="alert"></p>
+            <div id="credit-request-mine" class="cr-mine"></div>
+          </div>
+
+          <div class="credit-history-head">
+            <div>
+              <div class="credit-history-title">ประวัติเครดิต</div>
+              <div class="credit-history-sub" id="credit-history-sub">รายการล่าสุด</div>
+            </div>
+            <div class="credit-tools">
+              <button type="button" id="btn-export-credits" class="btn-mini" title="ส่งออกประวัติเครดิตเป็น CSV">
+                <span data-icon="file-text"></span><span>ส่งออก CSV</span>
+              </button>
+              <div class="credit-filter-wrap" id="credit-filter-wrap" hidden>
+                <select id="credit-filter" class="inp select-inp credit-filter" aria-label="กรองประวัติตามบัญชี"></select>
+              </div>
+            </div>
+          </div>
+          <div id="credit-history-wrap" class="table-wrap credit-table-wrap">
+            <table class="keys-table credit-table">
+              <thead>
+                <tr>
+                  <th>เวลา</th>
+                  <th class="cond-credit-user">บัญชี</th>
+                  <th>รายการ</th>
+                  <th class="ta-r">เครดิต</th>
+                  <th class="ta-r">คงเหลือ</th>
+                </tr>
+              </thead>
+              <tbody id="credit-history-body"></tbody>
+            </table>
+          </div>
+          <div id="credit-empty" class="keys-empty" hidden></div>
+        </section>
+
+        <!-- reseller credit requests (owner only) -->
+        <section id="credit-requests-section" class="pane credit-card" aria-labelledby="credit-requests-title" hidden>
+          <div class="sec-head">
+            <div>
+              <h2 id="credit-requests-title" class="sec-title">คำขอเติมเครดิตจากตัวแทนขาย</h2>
+              <p class="sec-desc">owner อนุมัติหรือปฏิเสธคำขอ · การอนุมัติจะเติมเครดิตและบันทึกในประวัติเครดิตอัตโนมัติ</p>
+            </div>
+            <span class="sec-ico" data-icon="inbox"></span>
+          </div>
+          <div id="credit-requests-wrap" class="table-wrap credit-table-wrap">
+            <table class="keys-table credit-requests-table">
+              <thead>
+                <tr>
+                  <th>บัญชี</th>
+                  <th class="ta-r">จำนวน</th>
+                  <th>โน้ต</th>
+                  <th>สถานะ</th>
+                  <th>ส่งเมื่อ</th>
+                  <th class="ta-r">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="credit-requests-body"></tbody>
+            </table>
+          </div>
+          <div id="credit-requests-empty" class="keys-empty" hidden></div>
+        </section>
+
+        <!-- announcement editor (owner / admin) -->
+        <section id="announce-section" class="pane announce-card" aria-labelledby="announce-admin-title" hidden>
+          <div class="sec-head">
+            <div>
+              <h2 id="announce-admin-title" class="sec-title">ประกาศหน้าแผงควบคุม</h2>
+              <p class="sec-desc">ข้อความนี้จะแสดงเป็นแบนเนอร์ด้านบนของหน้าผู้ใช้ทุกคน · เว้นว่างแล้วบันทึกเพื่อลบประกาศ</p>
+            </div>
+            <span class="sec-ico" data-icon="megaphone"></span>
+          </div>
+          <form id="announce-form" class="announce-form" autocomplete="off" novalidate>
+            <div class="fld">
+              <label class="fld-lbl" for="announce-text">ข้อความประกาศ <span class="opt-tag">ไม่เกิน 500 ตัวอักษร</span></label>
+              <textarea id="announce-text" class="inp announce-text" rows="2" maxlength="500"
+                        placeholder="เช่น ปิดปรับปรุงเซิร์ฟเวอร์คืนนี้เวลา 02:00 น."></textarea>
+            </div>
+            <div class="announce-grid">
+              <div class="fld">
+                <label class="fld-lbl" for="announce-level">ระดับการแจ้งเตือน</label>
+                <select id="announce-level" class="inp select-inp">
+                  <option value="info">ข้อมูล (info)</option>
+                  <option value="success">สำเร็จ (success)</option>
+                  <option value="warn">เตือน (warn)</option>
+                  <option value="danger">สำคัญ (danger)</option>
+                </select>
+              </div>
+              <div class="fld">
+                <label class="fld-lbl" for="announce-expires">หมดอายุอัตโนมัติ <span class="opt-tag">เว้นว่าง = ไม่หมดอายุ</span></label>
+                <input id="announce-expires" class="inp mono" type="datetime-local">
+              </div>
+              <div class="fld announce-active-fld">
+                <label class="fld-lbl">สถานะ</label>
+                <label class="switch-row"><input id="announce-active" type="checkbox" checked><span>เปิดใช้งานประกาศ</span></label>
+              </div>
+            </div>
+            <div id="announce-preview" class="announce-preview announce-preview-none">ยังไม่มีข้อความประกาศ</div>
+            <div class="staff-form-foot">
+              <p id="announce-err" class="err" role="alert"></p>
+              <div class="announce-actions">
+                <button type="button" id="btn-announce-clear" class="btn-ghost">ลบประกาศ</button>
+                <button type="submit" id="btn-announce-save" class="btn-primary staff-create-btn">
+                  <span data-icon="megaphone"></span><span>บันทึกประกาศ</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- invite codes (owner only) -->
+        <section id="invite-section" class="pane invite-card" aria-labelledby="invite-title" hidden>
+          <div class="sec-head">
+            <div>
+              <h2 id="invite-title" class="sec-title">โค้ดสมัครสมาชิก</h2>
+              <p class="sec-desc">owner สร้างโค้ดแล้วส่งให้ผู้สมัครเอง · กำหนด role เครดิต จำนวนครั้ง และอายุโค้ดได้</p>
+            </div>
+            <span class="sec-ico" data-icon="clipboard"></span>
+          </div>
+
+          <form id="invite-form" class="invite-form" autocomplete="off" novalidate>
+            <div class="staff-form-grid invite-form-grid">
+              <div class="fld">
+                <label class="fld-lbl" for="invite-role">สิทธิ์ที่จะได้รับ</label>
+                <select id="invite-role" class="inp select-inp">
+                  <option value="reseller">reseller · ดูแลคีย์ของตัวเอง</option>
+                  <option value="admin">admin · ดูแลทุกคีย์</option>
+                </select>
+              </div>
+              <div class="fld">
+                <label class="fld-lbl" for="invite-credits">เครดิตเริ่มต้น</label>
+                <input id="invite-credits" class="inp mono" type="number" min="0" max="1000000000" step="1" value="20" inputmode="numeric">
+              </div>
+              <div class="fld">
+                <label class="fld-lbl" for="invite-uses">ใช้ได้กี่ครั้ง</label>
+                <input id="invite-uses" class="inp mono" type="number" min="1" max="1000" step="1" value="1" inputmode="numeric">
+              </div>
+              <div class="fld">
+                <label class="fld-lbl" for="invite-expiry">อายุโค้ด (วัน) <span class="opt-tag">0 = ไม่หมดอายุ</span></label>
+                <input id="invite-expiry" class="inp mono" type="number" min="0" max="3650" step="1" value="7" inputmode="numeric">
+              </div>
+              <div class="fld invite-note-fld">
+                <label class="fld-lbl" for="invite-note">โน้ต <span class="opt-tag">ไม่บังคับ</span></label>
+                <input id="invite-note" class="inp" type="text" maxlength="80" placeholder="เช่น รอบเปิดรับสมาชิก ธ.ค.">
+              </div>
+            </div>
+            <p class="fld-hint invite-hint">
+              ผู้สมัครเปิด <a class="link" href="/register.html" target="_blank" rel="noopener">/register</a>
+              แล้วกรอกชื่อผู้ใช้ อีเมล รหัสผ่าน และโค้ดนี้ · ระบบเก็บโค้ดเป็น hash จึงแสดงโค้ดเต็มครั้งเดียว
+            </p>
+            <div class="staff-form-foot">
+              <p id="invite-err" class="err" role="alert"></p>
+              <button type="submit" id="btn-invite-create" class="btn-primary staff-create-btn">
+                <span data-icon="clipboard"></span><span>สร้างโค้ดสมัคร</span>
+              </button>
+            </div>
+          </form>
+
+          <div id="invite-created" class="created-box" hidden>
+            <div class="created-head">
+              <div>
+                <div class="created-title">สร้างโค้ดสำเร็จ</div>
+                <div id="invite-created-meta" class="fld-hint"></div>
+              </div>
+              <button type="button" id="btn-copy-invite" class="btn-mini ok">
+                <span data-icon="copy"></span><span>คัดลอกโค้ด</span>
+              </button>
+            </div>
+            <div class="created-list">
+              <div class="created-item"><code id="invite-created-code"></code></div>
+            </div>
+            <div class="invite-share">
+              <label class="fld-lbl" for="invite-created-link">ลิงก์สมัครพร้อมโค้ด</label>
+              <div class="invite-link-row">
+                <input id="invite-created-link" class="inp mono" type="text" readonly dir="ltr"
+                       placeholder="ลิงก์จะแสดงหลังสร้างโค้ด">
+                <button type="button" id="btn-copy-invite-link" class="btn-mini ok">
+                  <span data-icon="copy"></span><span>คัดลอกลิงก์</span>
+                </button>
+              </div>
+              <div class="invite-qr-wrap">
+                <div id="invite-qr" class="invite-qr" aria-live="polite"></div>
+                <div class="invite-qr-side">
+                  <p class="fld-hint">สแกน QR เพื่อเปิดหน้าสมัครพร้อมกรอกโค้ดอัตโนมัติ</p>
+                  <a id="invite-qr-download" class="btn-mini" download="rxmx-invite-qr.gif" hidden>ดาวน์โหลด QR</a>
+                </div>
+              </div>
+            </div>
+            <p class="created-warn">ส่งโค้ดนี้ให้ผู้สมัคร — ระบบแสดงโค้ดเต็มได้ครั้งเดียว และไม่สามารถเรียกดูย้อนหลังได้</p>
+          </div>
+
+          <div id="invite-table-wrap" class="table-wrap invite-table-wrap">
+            <table class="keys-table invite-table">
+              <thead>
+                <tr>
+                  <th>โค้ด</th>
+                  <th>สิทธิ์</th>
+                  <th class="ta-r">เครดิต</th>
+                  <th>ใช้แล้ว</th>
+                  <th>หมดอายุ</th>
+                  <th>สถานะ</th>
+                  <th class="ta-r">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="invite-body"></tbody>
+            </table>
+          </div>
+          <div id="invite-empty" class="keys-empty" hidden></div>
+        </section>
+
+        <!-- staff management (owner only) -->
+        <section id="staff-section" class="pane staff-card" aria-labelledby="staff-title" hidden>
+          <div class="sec-head">
+            <div>
+              <h2 id="staff-title" class="sec-title">ทีมงานและสิทธิ์การใช้งาน</h2>
+              <p class="sec-desc">owner เพิ่ม/แก้ไข/ระงับบัญชีได้ · admin ดูแลคีย์ทั้งหมดแต่ไม่เห็นหน้าทีมงาน · reseller เห็นเฉพาะคีย์ที่ตัวเองสร้าง</p>
+            </div>
+            <span class="sec-ico" data-icon="shield"></span>
+          </div>
+
+          <form id="staff-form" class="staff-form" autocomplete="off" novalidate>
+            <div class="staff-form-grid">
+              <div class="fld">
+                <label class="fld-lbl" for="staff-username">ชื่อผู้ใช้</label>
+                <input id="staff-username" class="inp mono" type="text" maxlength="24"
+                       placeholder="เช่น dealer01" autocapitalize="off" spellcheck="false" dir="ltr">
+              </div>
+              <div class="fld">
+                <label class="fld-lbl" for="staff-email">อีเมล <span class="opt-tag">ไม่บังคับ</span></label>
+                <input id="staff-email" class="inp" type="email" maxlength="120"
+                       placeholder="name@example.com" autocomplete="off" spellcheck="false" dir="ltr">
+              </div>
+              <div class="fld">
+                <label class="fld-lbl" for="staff-role">สิทธิ์ (role)</label>
+                <select id="staff-role" class="inp select-inp">
+                  <option value="reseller">reseller · ดูแลคีย์ของตัวเอง</option>
+                  <option value="admin">admin · ดูแลทุกคีย์</option>
+                  <option value="owner">owner · ทุกอย่าง + จัดการทีม</option>
+                </select>
+              </div>
+              <div class="fld">
+                <label class="fld-lbl" for="staff-password">รหัสผ่าน <span class="opt-tag">6 ตัวอักษรขึ้นไป</span></label>
+                <input id="staff-password" class="inp mono" type="password" maxlength="200"
+                       placeholder="••••••••" autocomplete="new-password">
+              </div>
+              <div class="fld">
+                <label class="fld-lbl" for="staff-credits">เครดิตเริ่มต้น <span class="opt-tag">reseller</span></label>
+                <input id="staff-credits" class="inp mono" type="number" min="0" max="1000000000" step="1" value="0" inputmode="numeric">
+              </div>
+              <div class="fld">
+                <label class="fld-lbl" for="staff-note">โน้ต <span class="opt-tag">ไม่บังคับ</span></label>
+                <input id="staff-note" class="inp" type="text" maxlength="80" placeholder="เช่น ตัวแทนโซนใต้">
+              </div>
+            </div>
+            <div class="staff-form-foot">
+              <p id="staff-err" class="err" role="alert"></p>
+              <button type="submit" id="btn-staff-create" class="btn-primary staff-create-btn">
+                <span data-icon="user-round"></span><span>เพิ่มบัญชีทีมงาน</span>
+              </button>
+            </div>
+          </form>
+
+          <div id="staff-table-wrap" class="table-wrap staff-table-wrap">
+            <table class="keys-table staff-table">
+              <thead>
+                <tr>
+                  <th>บัญชี</th>
+                  <th>สิทธิ์</th>
+                  <th>คีย์</th>
+                  <th>เครดิต</th>
+                  <th>สถานะ</th>
+                  <th>เข้าใช้ล่าสุด</th>
+                  <th class="ta-r">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="staff-body"></tbody>
+            </table>
+          </div>
+          <div id="staff-empty" class="keys-empty" hidden></div>
+        </section>
+
+        <!-- keys table -->
+        <section class="pane keys-card" aria-labelledby="keys-title">
+          <div class="keys-head">
+            <div>
+              <h2 id="keys-title" class="sec-title">คีย์ทั้งหมด</h2>
+              <p class="sec-desc" id="keys-summary"></p>
+            </div>
+            <div class="keys-tools">
+              <input id="keys-search" class="inp search-inp" type="search"
+                     placeholder="ค้นหาโน้ต / เซิร์ฟเวอร์ / ท้ายคีย์..." aria-label="ค้นหาคีย์">
+              <div class="filter-chips" id="filter-chips">
+                <button type="button" class="chip active" data-filter="all">ทั้งหมด</button>
+                <button type="button" class="chip" data-filter="active">ใช้งานได้</button>
+                <button type="button" class="chip" data-filter="expired">หมดอายุ</button>
+                <button type="button" class="chip" data-filter="revoked">เพิกถอน</button>
+              </div>
+              <select id="keys-sort" class="inp select-inp sort-inp" aria-label="เรียงลำดับคีย์">
+                <option value="newest">ใหม่สุดก่อน</option>
+                <option value="oldest">เก่าสุดก่อน</option>
+                <option value="expires-asc">หมดอายุใกล้สุด</option>
+                <option value="expires-desc">หมดอายุไกลสุด</option>
+                <option value="status">ตามสถานะ</option>
+                <option value="note">ตามโน้ต (ก-ฮ)</option>
+              </select>
+              <button type="button" id="btn-export-keys" class="btn-mini" title="ส่งออกรายการคีย์เป็น CSV">
+                <span data-icon="file-text"></span><span>ส่งออก CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="keys-bulk-bar" class="bulk-bar" hidden>
+            <span id="keys-bulk-count" class="bulk-count">เลือก 0 คีย์</span>
+            <div class="bulk-actions">
+              <select id="bulk-plan" class="inp select-inp bulk-plan" aria-label="แพ็กเกจต่ออายุสำหรับรายการที่เลือก"></select>
+              <button type="button" class="btn-mini ok" data-bulk-act="extend">ต่ออายุที่เลือก</button>
+              <button type="button" class="btn-mini warn" data-bulk-act="revoke">เพิกถอน</button>
+              <button type="button" class="btn-mini" data-bulk-act="unrevoke">คืนสิทธิ์</button>
+              <button type="button" class="btn-mini danger" data-bulk-act="remove">ลบถาวร</button>
+              <button type="button" class="btn-mini" id="btn-bulk-clear">ล้างที่เลือก</button>
+            </div>
+          </div>
+
+          <div id="keys-table-wrap" class="table-wrap">
+            <table class="keys-table keys-table-main">
+              <thead>
+                <tr>
+                  <th class="col-check"><input type="checkbox" id="keys-select-all" aria-label="เลือกคีย์ทั้งหมดในรายการ"></th>
+                  <th>คีย์</th>
+                  <th class="cond-viewall">สร้างโดย</th>
+                  <th>สถานะ</th>
+                  <th>หมดอายุ</th>
+                  <th>เซิร์ฟเวอร์</th>
+                  <th>เปิดใช้</th>
+                  <th>Happ</th>
+                  <th class="ta-r">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="keys-body"></tbody>
+            </table>
+          </div>
+          <div id="keys-empty" class="keys-empty" hidden></div>
+        </section>
+
+        <!-- audit log (owner only) -->
+        <section id="audit-section" class="pane audit-card" aria-labelledby="audit-title" hidden>
+          <div class="sec-head">
+            <div>
+              <h2 id="audit-title" class="sec-title">บันทึกการใช้งาน (Audit Log)</h2>
+              <p class="sec-desc">บันทึกการเข้าสู่ระบบ การจัดการคีย์ ทีมงาน เครดิต และประกาศล่าสุด</p>
+            </div>
+            <span class="sec-ico" data-icon="history"></span>
+          </div>
+          <div class="audit-tools">
+            <input id="audit-action" class="inp search-inp" type="search" placeholder="เช่น keys.revoke" aria-label="กรองตาม action">
+            <input id="audit-actor" class="inp search-inp" type="search" placeholder="ชื่อผู้กระทำ" aria-label="กรองตามผู้กระทำ">
+            <input id="audit-q" class="inp search-inp" type="search" placeholder="ค้นหาเป้าหมาย / รายละเอียด / IP" aria-label="ค้นหาบันทึก">
+            <button type="button" id="btn-audit-reload" class="btn-mini">รีเฟรช</button>
+            <button type="button" id="btn-export-audit" class="btn-mini" title="ส่งออกบันทึกเป็น CSV">
+              <span data-icon="file-text"></span><span>ส่งออก CSV</span>
+            </button>
+          </div>
+          <div id="audit-table-wrap" class="table-wrap audit-table-wrap">
+            <table class="keys-table audit-table">
+              <thead>
+                <tr>
+                  <th>เวลา</th>
+                  <th>ผู้กระทำ</th>
+                  <th>การกระทำ</th>
+                  <th>เป้าหมาย</th>
+                  <th>รายละเอียด</th>
+                  <th>IP</th>
+                </tr>
+              </thead>
+              <tbody id="audit-body"></tbody>
+            </table>
+          </div>
+          <div id="audit-empty" class="keys-empty" hidden></div>
+        </section>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- key detail modal -->
+  <div id="key-modal" class="overlay" hidden>
+    <div class="modal key-detail-modal" role="dialog" aria-modal="true" aria-labelledby="key-modal-title">
+      <div class="m-head">
+        <h2 id="key-modal-title">รายละเอียดคีย์</h2>
+        <button type="button" id="key-modal-x" class="icon-btn sm" data-icon="x" aria-label="ปิด"></button>
+      </div>
+      <div id="key-detail-body" class="key-detail-body"></div>
+      <div class="key-detail-sec">
+        <div class="key-detail-sec-head">
+          <h3>ฟีเจอร์ที่เปิดใช้</h3>
+          <span id="key-detail-feat-count" class="cell-sub"></span>
+        </div>
+        <div id="key-detail-features" class="key-detail-features"></div>
+      </div>
+      <div class="key-detail-sec">
+        <div class="key-detail-sec-head">
+          <h3>เซสชันที่ออนไลน์</h3>
+          <button type="button" id="key-kill-all" class="btn-mini danger">ตัดทุกเซสชัน</button>
+        </div>
+        <div id="key-detail-sessions" class="key-detail-sessions"></div>
+      </div>
+      <p id="key-detail-err" class="err" role="alert"></p>
+    </div>
+  </div>
+
+  <!-- confirm modal -->
+  <div id="confirm" class="overlay" hidden>
+    <div class="modal confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="m-head">
+        <h2 id="confirm-title">ยืนยันการทำรายการ</h2>
+        <button type="button" id="confirm-x" class="icon-btn sm" data-icon="x" aria-label="ปิด"></button>
+      </div>
+      <p id="confirm-msg" class="confirm-msg"></p>
+      <div class="confirm-actions">
+        <button type="button" id="confirm-cancel" class="btn-ghost">ยกเลิก</button>
+        <button type="button" id="confirm-ok" class="btn-danger">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- reset password modal -->
+  <div id="pw-modal" class="overlay" hidden>
+    <div class="modal confirm-modal" role="dialog" aria-modal="true" aria-labelledby="pw-title">
+      <div class="m-head">
+        <h2 id="pw-title">ตั้งรหัสผ่านใหม่</h2>
+        <button type="button" id="pw-x" class="icon-btn sm" data-icon="x" aria-label="ปิด"></button>
+      </div>
+      <p id="pw-desc" class="confirm-msg"></p>
+      <form id="pw-form" autocomplete="off" novalidate>
+        <div class="fld">
+          <label class="fld-lbl" for="pw-new">รหัสผ่านใหม่ <span class="opt-tag">6 ตัวอักษรขึ้นไป</span></label>
+          <input id="pw-new" class="inp mono" type="password" maxlength="200" placeholder="••••••••" autocomplete="new-password">
+        </div>
+        <p id="pw-err" class="err" role="alert"></p>
+        <div class="confirm-actions">
+          <button type="button" id="pw-cancel" class="btn-ghost">ยกเลิก</button>
+          <button type="submit" id="pw-save" class="btn-primary">บันทึกรหัสผ่าน</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- change my password modal -->
+  <div id="mypw-modal" class="overlay" hidden>
+    <div class="modal confirm-modal" role="dialog" aria-modal="true" aria-labelledby="mypw-title">
+      <div class="m-head">
+        <h2 id="mypw-title">เปลี่ยนรหัสผ่านของฉัน</h2>
+        <button type="button" id="mypw-x" class="icon-btn sm" data-icon="x" aria-label="ปิด"></button>
+      </div>
+      <p class="confirm-msg">กรอกรหัสผ่านปัจจุบันแล้วตั้งรหัสผ่านใหม่ (6–200 ตัวอักษร) · เซสชันอื่นของบัญชีนี้จะถูกตัดทันที</p>
+      <form id="mypw-form" autocomplete="off" novalidate>
+        <div class="fld">
+          <label class="fld-lbl" for="mypw-current">รหัสผ่านปัจจุบัน</label>
+          <input id="mypw-current" class="inp mono" type="password" maxlength="200" placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <div class="fld">
+          <label class="fld-lbl" for="mypw-new">รหัสผ่านใหม่ <span class="opt-tag">6 ตัวอักษรขึ้นไป</span></label>
+          <input id="mypw-new" class="inp mono" type="password" maxlength="200" placeholder="••••••••" autocomplete="new-password">
+        </div>
+        <div class="fld">
+          <label class="fld-lbl" for="mypw-confirm">ยืนยันรหัสผ่านใหม่</label>
+          <input id="mypw-confirm" class="inp mono" type="password" maxlength="200" placeholder="••••••••" autocomplete="new-password">
+        </div>
+        <p id="mypw-err" class="err" role="alert"></p>
+        <div class="confirm-actions">
+          <button type="button" id="mypw-cancel" class="btn-ghost">ยกเลิก</button>
+          <button type="submit" id="mypw-save" class="btn-primary">บันทึกรหัสผ่าน</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- credit adjust modal -->
+  <div id="credit-modal" class="overlay" hidden>
+    <div class="modal confirm-modal" role="dialog" aria-modal="true" aria-labelledby="credit-modal-title">
+      <div class="m-head">
+        <h2 id="credit-modal-title">จัดการเครดิต</h2>
+        <button type="button" id="credit-x" class="icon-btn sm" data-icon="x" aria-label="ปิด"></button>
+      </div>
+      <p id="credit-modal-desc" class="confirm-msg"></p>
+      <form id="credit-form" autocomplete="off" novalidate>
+        <div class="fld">
+          <label class="fld-lbl" for="credit-delta">จำนวนเครดิต <span class="opt-tag">บวก = เติม, ลบ = หัก</span></label>
+          <input id="credit-delta" class="inp mono" type="number" step="1" min="-1000000000" max="1000000000"
+                 placeholder="เช่น 50 หรือ -10" inputmode="numeric">
+        </div>
+        <div class="credit-quick" id="credit-quick">
+          <button type="button" class="chip" data-credit-set="10">+10</button>
+          <button type="button" class="chip" data-credit-set="25">+25</button>
+          <button type="button" class="chip" data-credit-set="50">+50</button>
+          <button type="button" class="chip" data-credit-set="100">+100</button>
+          <button type="button" class="chip" data-credit-set="-10">-10</button>
+        </div>
+        <div class="fld">
+          <label class="fld-lbl" for="credit-note">โน้ต <span class="opt-tag">ไม่บังคับ</span></label>
+          <input id="credit-note" class="inp" type="text" maxlength="80" placeholder="เช่น เติมยอดขาย, หักค่าคีย์">
+        </div>
+        <p id="credit-err" class="err" role="alert"></p>
+        <div class="confirm-actions">
+          <button type="button" id="credit-cancel" class="btn-ghost">ยกเลิก</button>
+          <button type="submit" id="credit-save" class="btn-primary">บันทึกเครดิต</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- extend key modal -->
+  <div id="extend-modal" class="overlay" hidden>
+    <div class="modal confirm-modal" role="dialog" aria-modal="true" aria-labelledby="extend-title">
+      <div class="m-head">
+        <h2 id="extend-title">ต่ออายุคีย์</h2>
+        <button type="button" id="extend-x" class="icon-btn sm" data-icon="x" aria-label="ปิด"></button>
+      </div>
+      <p id="extend-desc" class="confirm-msg"></p>
+      <form id="extend-form" autocomplete="off" novalidate>
+        <div class="fld">
+          <label class="fld-lbl" for="extend-plan">แพ็กเกจต่ออายุ</label>
+          <select id="extend-plan" class="inp select-inp"></select>
+        </div>
+        <p id="extend-cost" class="extend-cost"></p>
+        <p id="extend-err" class="err" role="alert"></p>
+        <div class="confirm-actions">
+          <button type="button" id="extend-cancel" class="btn-ghost">ยกเลิก</button>
+          <button type="submit" id="extend-save" class="btn-primary">ต่ออายุ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/features.js"></script>
+  <script src="js/qrcode.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
